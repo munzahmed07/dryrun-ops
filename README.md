@@ -2,6 +2,27 @@
 
 A reversible customer operations workbench. Natural language creates a proposed batch, a separate role reviews its exact record set, and an atomic database transaction applies it. The demo includes 300 fictional companies.
 
+[![Verify](https://github.com/munzahmed07/dryrun-ops/actions/workflows/check.yml/badge.svg)](https://github.com/munzahmed07/dryrun-ops/actions/workflows/check.yml)
+
+## Private cloud demo
+
+[Open the Codespaces setup](https://codespaces.new/munzahmed07/dryrun-ops) or choose **Code → Codespaces → Create codespace on main**. Creating a codespace uses GitHub compute and storage. Check your remaining allowance first. Keep the forwarded port private. The dev container starts a SQLite demo with synthetic data and local rules. Open port **8202** in the Ports panel. Copy a role token from the workspace's generated .env file. Avoid sharing those credentials. Stop the codespace after use and delete it when you no longer need its stored data.
+
+## Live model verification
+
+Open **Actions → Verify → Run workflow** with the live Qwen3 option enabled. This uses a temporary runner with Docker Compose, PostgreSQL and Ollama. It downloads qwen3:1.7b in an isolated container. Routine pushes run the offline tests unless the head commit requests the model check. Each run removes its own disposable volumes. Actions usage counts against your GitHub plan.
+
+For a local model stack with Docker, generate .env as described below and run the following commands from the repository root. Allow Ollama to start before pulling the model.
+
+~~~sh
+docker compose -f compose.yaml -f compose.qwen.yaml up -d ollama
+docker compose -f compose.yaml -f compose.qwen.yaml exec ollama ollama pull qwen3:1.7b
+docker compose -f compose.yaml -f compose.qwen.yaml up --build -d web
+~~~
+
+Open the app on localhost:8202. Stop this stack with `docker compose -f compose.yaml -f compose.qwen.yaml down`. The model and database volumes remain available. The smoke.py script is intended solely for the disposable CI environment.
+
+
 ![Operations desk](demo.png)
 
 ## Three-minute demo
